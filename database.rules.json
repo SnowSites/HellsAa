@@ -1,0 +1,77 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "config": {
+      "catalog": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')"
+      }
+    },
+
+    "configuracoesGlobais": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')"
+    },
+
+    "onlineStatus": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+        "lastActive": { ".validate": "newData.isNumber()" },
+        "displayName": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)" },
+        "tag": { ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'Visitante' || newData.val() === 'HELLS' || newData.val() === 'ADMIN' || newData.val() === 'N/A'))" }
+      }
+    },
+
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && ((auth.uid === $uid && (!data.exists() || data.child('tag').val() === newData.child('tag').val()) && (!data.exists() || data.child('role').val() === newData.child('role').val())) || root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)"
+        },
+        "tag": {
+          ".validate": "newData.isString() && (newData.val() === 'Visitante' || newData.val() === 'HELLS' || newData.val() === 'ADMIN' || newData.val() === 'N/A')"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'user')"
+        },
+        "lastActive": {
+          ".validate": "!newData.exists() || newData.isNumber()"
+        },
+        "photoURL": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 500)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "vendas": {
+      ".indexOn": ["registradoPorId"],
+      "$saleId": {
+        ".read": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('tag').val() === 'HELLS' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || data.child('registradoPorId').val() === auth.uid)",
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('tag').val() === 'HELLS' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || ((!data.exists() && newData.child('registradoPorId').val() === auth.uid) || (data.exists() && data.child('registradoPorId').val() === auth.uid && newData.child('registradoPorId').val() === auth.uid)))"
+      }
+    },
+
+    "organizacoes": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('tag').val() === 'HELLS' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')"
+    },
+
+    "dossies": {
+      "$org": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val() === 'ADMIN' || root.child('usuarios').child(auth.uid).child('tag').val() === 'HELLS' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+        ".indexOn": ["nome"]
+      }
+    }
+  }
+}
